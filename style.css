@@ -1,0 +1,708 @@
+/* ============================================================
+   Todo Card — Stage 1a  |  style.css
+   Aesthetic: Editorial / Monospace-forward, refined dark-accented
+   ============================================================ */
+
+/* ---------- Tokens ---------- */
+:root {
+  --font-display: 'Syne', sans-serif;
+  --font-mono:    'DM Mono', monospace;
+
+  --c-bg:         #f2f2f5;
+  --c-surface:    #ffffff;
+  --c-border:     #e4e2dc;
+  --c-border-md:  #ccc9c0;
+
+  --c-text-1:     #1c1a17;
+  --c-text-2:     #5c5a52;
+  --c-text-3:     #9c9a90;
+
+  --c-accent:     #2d2b26;
+  --c-focus:      #4a47ff;
+
+  /* priority */
+  --c-high:       #c9340a;
+  --c-high-bg:    #ffffff;
+  --c-high-border:#f5b8a8;
+
+  --c-medium:     #b36500;
+  --c-medium-bg:  #fff8ec;
+  --c-medium-border:#f5d898;
+
+  --c-low:        #1e7a4a;
+  --c-low-bg:     #edf7f2;
+  --c-low-border: #a8dcbf;
+
+  /* status */
+  --c-pending-bg:   #f0f0f0;
+  --c-pending-text: #5c5a52;
+  --c-inprogress-bg: #edf0ff;
+  --c-inprogress-text: #2c35b0;
+  --c-done-bg:    #edf7f2;
+  --c-done-text:  #1e7a4a;
+
+  /* overdue */
+  --c-overdue:    #c9340a;
+  --c-overdue-bg: #fff0ec;
+  --c-overdue-border: #f5b8a8;
+
+  --radius-sm:  6px;
+  --radius-md:  10px;
+  --radius-lg:  16px;
+  --radius-xl:  20px;
+
+  --shadow-card: 0 2px 2px rgba(28,26,23,.03),
+                 0 6px 18px rgba(28,26,23,.07),
+                 0 20px 40px rgba(28,26,23,.06);
+
+  --transition: 0.18s ease;
+}
+
+/* ---------- Reset ---------- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap;
+}
+
+/* ---------- Page ---------- */
+body {
+  font-family: var(--font-mono);
+  background: var(--c-bg);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2.5rem 1rem 4rem;
+  color: var(--c-text-1);
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Background decorative blobs */
+.page-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.bg-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.35;
+}
+
+.blob-1 {
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, #d4d0ff 0%, transparent 70%);
+  top: -120px; right: -100px;
+}
+
+.blob-2 {
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, #ffd4c8 0%, transparent 70%);
+  bottom: -80px; left: -80px;
+}
+
+.bg-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(28,26,23,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(28,26,23,.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* ---------- Page center ---------- */
+.page-center {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* ============================================================
+   CARD
+   ============================================================ */
+.todo-card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  position: relative;
+  transition: box-shadow var(--transition);
+}
+
+.todo-card:focus-within {
+  box-shadow: var(--shadow-card), 0 0 0 3px rgba(74,71,255,.15);
+}
+
+/* ---------- Priority indicator (left accent strip) ---------- */
+.priority-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 5px;
+  transition: background var(--transition);
+  border-radius: var(--radius-xl) 0 0 var(--radius-xl);
+}
+
+.todo-card.priority-high   .priority-indicator { background: var(--c-high); }
+.todo-card.priority-medium .priority-indicator { background: var(--c-medium); }
+.todo-card.priority-low    .priority-indicator { background: var(--c-low); }
+.todo-card.priority-high   { border-left-color: var(--c-high-border); }
+.todo-card.priority-medium { border-left-color: var(--c-medium-border); }
+.todo-card.priority-low    { border-left-color: var(--c-low-border); }
+
+/* ---------- View + Edit containers ---------- */
+.card-view,
+.edit-form {
+  padding: 1.375rem 1.375rem 1.125rem 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ── Top row ── */
+.card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.check-title-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── Checkbox ── */
+.check-wrap {
+  position: relative;
+  flex-shrink: 0;
+  margin-top: 2px;
+  width: 20px;
+  height: 20px;
+}
+
+.check-wrap input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--c-border-md);
+  border-radius: 5px;
+  background: var(--c-surface);
+  cursor: pointer;
+  transition: border-color var(--transition), background var(--transition);
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+}
+
+.checkmark {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--c-border-md);
+  border-radius: 5px;
+  background: var(--c-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transition: border-color var(--transition), background var(--transition);
+}
+
+.checkmark::after {
+  content: '';
+  width: 5px;
+  height: 10px;
+  border: 2px solid transparent;
+  border-top: none;
+  border-left: none;
+  transform: rotate(45deg) translateY(-1px);
+  transition: border-color var(--transition);
+}
+
+.check-wrap input[type="checkbox"]:hover + .checkmark {
+  border-color: var(--c-focus);
+}
+
+.check-wrap input[type="checkbox"]:checked + .checkmark {
+  background: var(--c-text-1);
+  border-color: var(--c-text-1);
+}
+
+.check-wrap input[type="checkbox"]:checked + .checkmark::after {
+  border-color: #ffffff;
+}
+
+.check-wrap input[type="checkbox"]:focus-visible + .checkmark {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+/* ── Title ── */
+.todo-title {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--c-text-1);
+  line-height: 1.4;
+  word-break: break-word;
+  transition: color var(--transition), text-decoration var(--transition);
+  letter-spacing: -0.02em;
+}
+
+.todo-card.is-done .todo-title {
+  text-decoration: line-through;
+  color: var(--c-text-3);
+}
+
+/* ── Action buttons ── */
+.card-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--c-border);
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--c-text-2);
+  cursor: pointer;
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+
+.action-btn:hover { background: var(--c-bg); border-color: var(--c-border-md); }
+.action-btn:active { transform: scale(0.96); }
+.action-btn:focus-visible { outline: 3px solid var(--c-focus); outline-offset: 2px; }
+
+.edit-btn:hover { color: #2c35b0; border-color: #a8b0f0; background: #edf0ff; }
+.delete-btn:hover { color: var(--c-high); border-color: var(--c-high-border); background: var(--c-high-bg); }
+
+/* ── Meta row ── */
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ── Priority badge ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  background-color: #fad9cf;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  border: 1px solid transparent;
+  transition: all var(--transition);
+}
+
+.badge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.priority-high   { background: var(--c-high-bg);    color: var(--c-high);   border-color: var(--c-high-border); }
+.priority-high   .badge-dot { background: var(--c-high); }
+.priority-medium { background: var(--c-medium-bg);  color: var(--c-medium); border-color: var(--c-medium-border); }
+.priority-medium .badge-dot { background: var(--c-medium); }
+.priority-low    { background: var(--c-low-bg);     color: var(--c-low);    border-color: var(--c-low-border); }
+.priority-low    .badge-dot { background: var(--c-low); }
+
+/* ── Status control (select hidden, display badge shown) ── */
+.status-control-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.status-select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  font-size: 12px;
+}
+
+.status-select:focus-visible { outline: none; }
+.status-control-wrap:focus-within .status-badge {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px 3px 8px;
+  border-radius: 20px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  border: 1px solid transparent;
+  cursor: pointer;
+  user-select: none;
+  transition: all var(--transition);
+  position: relative;
+}
+
+.status-badge::after {
+  content: '▾';
+  font-size: 9px;
+  margin-left: 2px;
+  opacity: 0.7;
+}
+
+.status-pending     { background: var(--c-pending-bg);    color: var(--c-pending-text); }
+.status-inprogress  { background: var(--c-inprogress-bg); color: var(--c-inprogress-text); border-color: #c4caee; }
+.status-done        { background: var(--c-done-bg);       color: var(--c-done-text);    border-color: var(--c-low-border); }
+
+/* ── Overdue banner ── */
+.overdue-banner {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  background: var(--c-overdue-bg);
+  border: 1px solid var(--c-overdue-border);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--c-overdue);
+  animation: pulse-overdue 2.5s ease-in-out infinite;
+}
+
+.overdue-banner[hidden] { display: none; }
+
+@keyframes pulse-overdue {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.75; }
+}
+
+/* ── Description + collapse ── */
+.desc-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.collapsible-section {
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+}
+
+.collapsible-section.collapsed {
+  max-height: 3.9em; /* ~2 lines at 1.65 line-height */
+  -webkit-mask-image: linear-gradient(to bottom, black 50%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 50%, transparent 100%);
+}
+
+.collapsible-section.expanded {
+  max-height: 1000px;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.todo-desc {
+  font-size: 13px;
+  color: var(--c-text-2);
+  line-height: 1.7;
+  word-break: break-word;
+}
+
+.todo-card.is-done .todo-desc { color: var(--c-text-3); }
+
+.expand-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  padding: 2px 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--c-text-3);
+  cursor: pointer;
+  transition: color var(--transition);
+  align-self: flex-start;
+}
+
+.expand-btn:hover { color: var(--c-text-1); }
+.expand-btn:focus-visible { outline: 3px solid var(--c-focus); outline-offset: 2px; border-radius: 3px; }
+
+.expand-icon {
+  transition: transform 0.25s ease;
+  flex-shrink: 0;
+}
+
+.expand-btn[aria-expanded="true"] .expand-icon { transform: rotate(180deg); }
+
+/* ── Date block ── */
+.date-block {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 12px;
+  background-color:#f7f7fa;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+}
+
+.date-row {
+  display: flex;
+  background-color:#f7f7fa;
+  align-items: center;
+  gap: 8px;
+}
+
+.date-icon {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  color: var(--c-text-3);
+}
+
+.due-date-text {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--c-text-1);
+}
+
+.time-remaining {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--c-text-2);
+  transition: color var(--transition);
+}
+
+.time-overdue { color: var(--c-overdue); font-weight: 500; }
+.time-soon    { color: var(--c-medium);  font-weight: 500; }
+.time-ok      { color: var(--c-low);     font-weight: 500; }
+.time-done    { color: var(--c-text-3); }
+
+/* ── Tags ── */
+.tags-section { display: flex; align-items: center; }
+
+.tags-list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.tag {
+  padding: 3px 10px;
+  background: var(--c-bg);
+  border: 1px solid var(--c-border);
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--c-text-2);
+  transition: all var(--transition);
+}
+
+.tag:hover { background: var(--c-border); }
+.tag-urgent { border-color: var(--c-overdue-border); color: var(--c-overdue); background: var(--c-overdue-bg); }
+
+/* ── Footer ── */
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--c-border);
+  padding-top: 10px;
+  margin-top: 2px;
+}
+
+.footer-note {
+  font-size: 10px;
+  color: var(--c-text-3);
+  letter-spacing: 0.02em;
+}
+
+/* ── Done state (card-level) ── */
+.todo-card.is-done .card-view { opacity: 0.8; }
+.todo-card.is-done .date-block { opacity: 0.6; }
+
+/* ============================================================
+   EDIT FORM
+   ============================================================ */
+.edit-form[hidden] { display: none; }
+
+.edit-form {
+  background: var(--c-surface);
+}
+
+.edit-form-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--c-border);
+}
+
+.edit-form-title {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--c-text-1);
+  letter-spacing: -0.01em;
+}
+
+/* Form fields */
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.form-row {
+  display: flex;
+  gap: 12px;
+}
+
+.form-row .form-field { flex: 1; min-width: 0; }
+
+.form-label {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--c-text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+.form-input,
+.form-textarea,
+.form-select {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--c-text-1);
+  background: var(--c-bg);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  transition: border-color var(--transition), box-shadow var(--transition);
+  width: 100%;
+}
+
+.form-textarea { resize: vertical; min-height: 90px; }
+
+.form-input:focus,
+.form-textarea:focus,
+.form-select:focus {
+  outline: none;
+  border-color: var(--c-focus);
+  box-shadow: 0 0 0 3px rgba(74,71,255,.12);
+}
+
+.form-input.error { border-color: var(--c-high); box-shadow: 0 0 0 3px rgba(201,52,10,.1); }
+
+/* Form action buttons */
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 4px;
+  border-top: 1px solid var(--c-border);
+}
+
+.form-btn {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 8px 18px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all var(--transition);
+}
+
+.form-btn:focus-visible { outline: 3px solid var(--c-focus); outline-offset: 2px; }
+.form-btn:active { transform: scale(0.97); }
+
+.btn-cancel {
+  background: var(--c-bg);
+  border-color: var(--c-border);
+  color: var(--c-text-2);
+}
+
+.btn-cancel:hover { background: var(--c-border); }
+
+.btn-save {
+  background: var(--c-text-1);
+  border-color: var(--c-text-1);
+  color: #ffffff;
+}
+
+.btn-save:hover { background: #2d2b26cc; }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 480px) {
+  body { padding: 1.25rem 0.75rem 3rem; }
+
+  .page-title { font-size: 26px; }
+
+  .card-view,
+  .edit-form  { padding: 1.125rem 1.125rem 1rem 1.5rem; }
+
+  .action-btn span { display: none; }
+  .action-btn { padding: 6px 8px; }
+
+  .form-row {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .card-top {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}
+
+@media (min-width: 600px) {
+  body { align-items: center; justify-content: center; }
+}
+
+@media (min-width: 768px) {
+  .meta-row { flex-wrap: nowrap; }
+  .card-footer { flex-wrap: nowrap; }
+}
